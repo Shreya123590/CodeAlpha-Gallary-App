@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lumen — Liquid Glass Image Gallery</title>
+<meta name="description" content="A futuristic liquid glass image gallery inspired by Apple Vision Pro. Browse, search, favorite and download stunning photography." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./styles.css?v=5" />
+</head>
+<body>
+  <!-- Scroll progress -->
+  <div class="scroll-progress"><div class="scroll-progress__bar" id="scrollBar"></div></div>
+
+
+  <!-- Animated background blobs -->
+  <div class="bg">
+    <div class="blob blob--1"></div>
+    <div class="blob blob--2"></div>
+    <div class="blob blob--3"></div>
+    <div class="blob blob--4"></div>
+    <div class="noise"></div>
+  </div>
+
+  <!-- Floating particles -->
+  <div class="particles" id="particles"></div>
+
+  <!-- Navbar -->
+  <header class="nav glass" id="nav">
+    <a href="#" class="nav__brand">
+      <span class="nav__logo"></span>
+      <span class="nav__title">Lumen<span class="nav__dot">.</span></span>
+    </a>
+    <nav class="nav__links">
+      <a href="#gallery" class="nav__link is-active">Discover</a>
+      <a href="#gallery" class="nav__link">Collections</a>
+      <a href="#gallery" class="nav__link">Artists</a>
+      <a href="#gallery" class="nav__link">About</a>
+    </nav>
+    <div class="nav__actions">
+      <div class="search glass">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="searchInput" type="search" placeholder="Search frames…" aria-label="Search images" />
+      </div>
+      <button class="btn-liquid" id="sidebarToggle" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Floating glass sidebar -->
+  <aside class="sidebar glass" id="sidebar" aria-hidden="true">
+    <div class="sidebar__head">
+      <h3>Library</h3>
+      <button class="sidebar__close" id="sidebarClose" aria-label="Close">✕</button>
+    </div>
+    <div class="sidebar__group">
+      <p class="sidebar__label">Favorites</p>
+      <div class="sidebar__count" id="favCount">0 saved</div>
+    </div>
+    <div class="sidebar__group">
+      <p class="sidebar__label">Quick filters</p>
+      <div class="sidebar__chips" id="sidebarChips"></div>
+    </div>
+    <div class="sidebar__group">
+      <p class="sidebar__label">Theme</p>
+      <div class="sidebar__theme">
+        <span class="dot" style="background:var(--accent-1)"></span>
+        <span class="dot" style="background:var(--accent-2)"></span>
+        <span class="dot" style="background:var(--accent-3)"></span>
+      </div>
+    </div>
+    <p class="sidebar__foot">Crafted with light.</p>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero__eyebrow glass">A liquid gallery experience</div>
+    <h1 class="hero__title">
+      Frames that <em>breathe</em>.<br/>
+      Light that <em>flows</em>.
+    </h1>
+    <p class="hero__sub">Browse a living wall of photography — softly lit, gently morphing, endlessly inspired.</p>
+    <div class="hero__cta">
+      <button class="btn-liquid btn-liquid--primary" data-ripple>Explore gallery</button>
+      <button class="btn-liquid" data-ripple>How it works</button>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters" id="filters" role="tablist"></div>
+  </section>
+
+  <!-- Search status -->
+  <div class="search-status" id="searchStatus" style="display:none;">
+    <span class="search-status__label">Search results for:</span>
+    <span class="search-status__term" id="searchTerm"></span>
+    <button class="search-status__clear" id="searchClear">Clear search</button>
+  </div>
+
+  <!-- Masonry gallery -->
+  <main id="gallery" class="masonry" aria-live="polite"></main>
+
+  <!-- Sentinel for infinite scroll -->
+  <div id="sentinel" class="sentinel">
+    <div class="loader"><span></span><span></span><span></span></div>
+  </div>
+
+  <footer class="foot">
+    <span>© <span id="year"></span> Lumen Studio</span>
+    <span>Built with light, glass & vanilla code.</span>
+  </footer>
+
+  <!-- Back to top -->
+  <button class="to-top glass" id="toTop" aria-label="Back to top">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+  </button>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <div class="lightbox__backdrop" data-close></div>
+    <div class="lightbox__panel glass">
+      <button class="lightbox__close" data-close aria-label="Close">✕</button>
+      <div class="lightbox__media">
+        <img id="lightboxImg" alt="" />
+      </div>
+      <div class="lightbox__meta">
+        <div>
+          <h3 id="lightboxTitle"></h3>
+          <p id="lightboxCat"></p>
+        </div>
+        <div class="lightbox__actions">
+          <button class="icon-btn" id="likeBtn" aria-label="Favorite">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 1 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+          </button>
+          <a class="icon-btn" id="downloadBtn" download aria-label="Download">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+          </a>
+          <button class="icon-btn" id="fullscreenBtn" aria-label="Fullscreen">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6"/><path d="M21 9V3h-6"/><path d="M3 15v6h6"/><path d="M21 15v6h-6"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./script.js?v=5"></script>
+</body>
+</html>
